@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morpheme Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #64ffda;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(100, 255, 218, 0.3);
+        }
+
+        .subtitle {
+            color: #a0aec0;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .card-type-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .card-btn {
+            background: #0d47a1;
+            color: white;
+            border: none;
+            padding: 18px 36px;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            min-width: 200px;
+        }
+
+        .card-btn:hover {
+            background: #1565c0;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-btn:active {
+            transform: translateY(1px);
+        }
+
+        .card-btn.starter {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+        }
+
+        .card-btn.player {
+            background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+            min-height: 300px;
+        }
+
+        .card {
+            width: 200px;
+            height: 280px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            padding: 20px;
+            word-break: break-word;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card.starter {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            color: white;
+            border: 3px solid #ff5252;
+        }
+
+        .card.player {
+            background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+            color: white;
+            border: 3px solid #42a5f5;
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-label {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .fullscreen-card {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 46, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .fullscreen-card.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .fullscreen-content {
+            width: 90%;
+            max-width: 500px;
+            height: 70%;
+            max-height: 700px;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            position: relative;
+            padding: 40px;
+        }
+
+        .fullscreen-content.starter {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            border: 5px solid #ff5252;
+        }
+
+        .fullscreen-content.player {
+            background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+            border: 5px solid #42a5f5;
+        }
+
+        .fullscreen-text {
+            font-size: 4rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+        }
+
+        .close-btn {
+            background: #64ffda;
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-btn:hover {
+            background: #00e676;
+            transform: scale(1.05);
+        }
+
+        .instructions {
+            text-align: center;
+            margin-top: 20px;
+            color: #a0aec0;
+            font-style: italic;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes drawCard {
+            0% { transform: scale(0.8) rotate(-5deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .card-drawn {
+            animation: drawCard 0.5s ease forwards;
+        }
+
+        @media (max-width: 768px) {
+            .card-type-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .card-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .cards-container {
+                gap: 15px;
+            }
+            
+            .card {
+                width: 150px;
+                height: 210px;
+                font-size: 1.4rem;
+            }
+            
+            .fullscreen-text {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .card {
+                width: 130px;
+                height: 182px;
+                font-size: 1.2rem;
+            }
+            
+            .fullscreen-text {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Morpheme Game</h1>
+            <p class="subtitle">Draw cards and create new words</p>
+        </header>
+
+        <div class="card-type-selector">
+            <button class="card-btn starter" onclick="drawStarterCard()">Draw Starter Card</button>
+            <button class="card-btn player" onclick="drawPlayerCards()">Draw Player Cards</button>
+        </div>
+
+        <div class="cards-container" id="cardsContainer">
+            <!-- Cards will appear here when drawn -->
+        </div>
+
+        <div class="instructions">
+            <p>Select "Draw Starter Card" to draw one random starter card, or "Draw Player Cards" to draw five random player cards.</p>
+            <p>Click on any card to view it in full screen.</p>
+        </div>
+    </div>
+
+    <div class="fullscreen-card" id="fullscreenCard">
+        <div class="fullscreen-content" id="fullscreenContent">
+            <div class="fullscreen-text" id="fullscreenText"></div>
+            <button class="close-btn" onclick="closeFullscreen()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Card data for the game
+        const starterCards = [
+            "FAN", "BREAK", "LIGHT", "TIME", "FIRE", "WATER", "AIR", "EARTH",
+            "LOVE", "DREAM", "NIGHT", "DAY", "STAR", "MOON", "SUN", "RAIN",
+            "SNOW", "WIND", "WOOD", "STONE", "METAL", "GLASS", "PAPER", "INK",
+            "MIND", "HEART", "SOUL", "BODY", "LIFE", "DEATH", "PEACE", "WAR"
+        ];
+
+        const playerCards = [
+            "TASY", "TASTIC", "GIRL", "BOY", "HOUSE", "WORK", "PLAY", "GAME",
+            "BOOK", "STORY", "TALE", "WORD", "LETTER", "SOUND", "VOICE", "MUSIC",
+            "SONG", "DANCE", "ART", "PAINT", "DRAW", "WRITE", "READ", "LEARN",
+            "TEACH", "THINK", "KNOW", "SEE", "HEAR", "FEEL", "TOUCH", "TASTE",
+            "MAKER", "DREAMER", "LOVER", "FIGHTER", "RUNNER", "JUMPER", "SINGER", "DANCER",
+            "FUL", "LESS", "NESS", "MENT", "ABLE", "IBLE", "ISH", "LIKE"
+        ];
+
+        function drawStarterCard() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+            
+            const randomIndex = Math.floor(Math.random() * starterCards.length);
+            const cardText = starterCards[randomIndex];
+            
+            const card = document.createElement('div');
+            card.className = 'card starter card-drawn';
+            card.innerHTML = `<div class="card-label">Starter Card</div>${cardText}`;
+            card.onclick = () => showFullscreenCard(cardText, 'starter');
+            
+            container.appendChild(card);
+        }
+
+        function drawPlayerCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+            
+            // Get 5 unique random player cards
+            const selectedCards = [];
+            const usedIndices = new Set();
+            
+            while (selectedCards.length < 5 && selectedCards.length < playerCards.length) {
+                const randomIndex = Math.floor(Math.random() * playerCards.length);
+                if (!usedIndices.has(randomIndex)) {
+                    usedIndices.add(randomIndex);
+                    selectedCards.push(playerCards[randomIndex]);
+                }
+            }
+            
+            // Create and display the cards with a slight delay for animation
+            selectedCards.forEach((cardText, index) => {
+                setTimeout(() => {
+                    const card = document.createElement('div');
+                    card.className = 'card player card-drawn';
+                    card.innerHTML = `<div class="card-label">Player Card</div>${cardText}`;
+                    card.onclick = () => showFullscreenCard(cardText, 'player');
+                    
+                    container.appendChild(card);
+                }, index * 150);
+            });
+        }
+
+        function showFullscreenCard(text, type) {
+            const fullscreenCard = document.getElementById('fullscreenCard');
+            const fullscreenContent = document.getElementById('fullscreenContent');
+            const fullscreenText = document.getElementById('fullscreenText');
+            
+            fullscreenText.textContent = text;
+            fullscreenContent.className = `fullscreen-content ${type}`;
+            fullscreenCard.classList.add('active');
+        }
+
+        function closeFullscreen() {
+            document.getElementById('fullscreenCard').classList.remove('active');
+        }
+
+        // Close fullscreen when clicking outside the content
+        document.getElementById('fullscreenCard').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeFullscreen();
+            }
+        });
+
+        // Close fullscreen with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeFullscreen();
+            }
+        });
+    </script>
+</body>
+</html>
